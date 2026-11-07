@@ -21,9 +21,13 @@ import (
 
 var _ bridgev2.BackfillingNetworkAPI = (*MetaClient)(nil)
 
-var MaxBackfillReRequests = 1
-var ErrorOnBackfillTimeout = true
-var BackfillTimeout = 30 * time.Second
+// Long chats arrive from Meta in pages of roughly 15-20 messages, so a full forward backfill
+// of an old group chat cannot finish in 30 seconds. On a standard homeserver history only
+// lands when the room is created, so a timeout must keep what was collected instead of
+// discarding it, and the timeout must be long enough for the whole chat.
+var MaxBackfillReRequests = 5
+var ErrorOnBackfillTimeout = false
+var BackfillTimeout = 10 * time.Minute
 var BackfillForwardTimeout = 15 * time.Second
 var BackfillBackgroundTimeout = 8 * time.Second
 
